@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sana bir sorum var 💌</title>
+<style>
+  :root {
+    --bg1: #fff5f3;
+    --bg2: #fde4e4;
+    --ink: #5a2a37;
+    --rose: #e0516f;
+    --rose-dark: #b8324f;
+    --leaf: #4f9a5c;
+    --leaf-dark: #3a7a46;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    font-family: "Georgia", "Times New Roman", serif;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 50% 20%, var(--bg1) 0%, var(--bg2) 100%);
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .scene {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    transition: opacity 600ms ease, transform 600ms ease;
+  }
+  .hidden { opacity: 0; pointer-events: none; transform: scale(0.96); }
+
+  .envelope { font-size: 3.2rem; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+
+  h1 {
+    font-size: clamp(1.9rem, 7vw, 3rem);
+    font-weight: normal; font-style: italic;
+    margin: 14px 0 34px;
+  }
+  .buttons {
+    position: relative;
+    display: flex; gap: 18px; justify-content: center; align-items: center;
+    min-height: 64px;
+  }
+  button {
+    font-family: inherit; font-size: 1.2rem;
+    border: none; border-radius: 999px;
+    padding: 15px 38px; cursor: pointer;
+    transition: transform 200ms ease, background 200ms ease, box-shadow 200ms ease;
+  }
+  #yes {
+    background: var(--rose); color: #fff;
+    box-shadow: 0 8px 22px rgba(224, 81, 111, 0.35);
+  }
+  #yes:active { transform: scale(0.95); }
+  #no {
+    background: #fff; color: var(--ink);
+    box-shadow: 0 6px 16px rgba(90, 42, 55, 0.12);
+  }
+  #no.runaway { position: fixed; z-index: 5; transition: left 260ms ease, top 260ms ease; }
+  .hint { margin-top: 26px; font-size: 0.95rem; opacity: 0; transition: opacity 400ms; }
+  .hint.show { opacity: 0.7; }
+
+  /* Çiçek sahnesi */
+  #flowerScene h2 {
+    font-size: clamp(1.6rem, 6vw, 2.4rem);
+    font-weight: normal; font-style: italic;
+    margin: 6px 0 0;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 900ms ease 3.6s, transform 900ms ease 3.6s;
+  }
+  #flowerScene p {
+    margin: 8px 0 0; font-size: 1.05rem; opacity: 0;
+    transition: opacity 900ms ease 4.4s;
+  }
+  #flowerScene.bloom h2 { opacity: 1; transform: none; }
+  #flowerScene.bloom p { opacity: 0.75; }
+
+  svg.flower { width: min(78vw, 360px); height: auto; overflow: visible; }
+
+  .stem {
+    fill: none; stroke: var(--leaf-dark); stroke-width: 7; stroke-linecap: round;
+    stroke-dasharray: 420; stroke-dashoffset: 420;
+  }
+  .bloom .stem { animation: draw 1.4s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .leaf { transform-box: fill-box; transform: scale(0); }
+  .leaf.l1 { transform-origin: 100% 100%; }
+  .leaf.l2 { transform-origin: 0% 100%; }
+  .bloom .leaf.l1 { animation: grow 700ms cubic-bezier(.3,1.6,.5,1) 0.9s forwards; }
+  .bloom .leaf.l2 { animation: grow 700ms cubic-bezier(.3,1.6,.5,1) 1.15s forwards; }
+
+  .petal { transform-box: view-box; transform-origin: 160px 130px; opacity: 0; }
+  .bloom .petal { animation: petal 800ms cubic-bezier(.3,1.5,.5,1) forwards; }
+  @keyframes petal {
+    from { opacity: 0; transform: rotate(var(--r)) scale(0.1); }
+    to   { opacity: 1; transform: rotate(var(--r)) scale(1); }
+  }
+  .center { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+  .bloom .center { animation: grow 600ms cubic-bezier(.3,1.8,.5,1) 3s forwards; }
+  @keyframes grow { to { transform: scale(1); } }
+
+  .sway { transform-box: view-box; transform-origin: 160px 400px; }
+  .bloom .sway { animation: sway 4s ease-in-out 3.6s infinite; }
+  @keyframes sway { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(2.5deg); } }
+
+  /* Uçuşan kalpler / yapraklar */
+  .float {
+    position: fixed; bottom: -40px; pointer-events: none;
+    animation: rise linear forwards; opacity: 0.85;
+  }
+  @keyframes rise {
+    to { transform: translateY(-115vh) translateX(var(--dx)) rotate(var(--rot)); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 1ms !important; animation-delay: 0s !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+
+<section class="scene" id="questionScene">
+  <div class="envelope">💌</div>
+  <h1>Beni seviyor musun?</h1>
+  <div class="buttons">
+    <button id="yes">Evet</button>
+    <button id="no">Hayır</button>
+  </div>
+  <div class="hint" id="hint">Bence bir daha düşün 🙂</div>
+</section>
+
+<section class="scene hidden" id="flowerScene" aria-live="polite">
+  <svg class="flower" viewBox="0 0 320 420" aria-label="Açan bir çiçek">
+    <defs>
+      <radialGradient id="petalGrad" cx="50%" cy="85%" r="85%">
+        <stop offset="0%" stop-color="#b8324f" />
+        <stop offset="55%" stop-color="#e0516f" />
+        <stop offset="100%" stop-color="#f7a1b2" />
+      </radialGradient>
+      <radialGradient id="centerGrad" cx="40%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#ffe08a" />
+        <stop offset="100%" stop-color="#e6a23c" />
+      </radialGradient>
+    </defs>
+    <g class="sway">
+      <path class="stem" d="M160 410 C 150 330, 175 260, 160 135" />
+      <path class="leaf l1" d="M156 300 C 120 300, 95 275, 88 250 C 120 248, 150 268, 156 300 Z" fill="var(--leaf)" />
+      <path class="leaf l2" d="M163 255 C 195 255, 222 232, 230 205 C 196 204, 168 224, 163 255 Z" fill="var(--leaf)" />
+      <g id="petals"></g>
+      <circle class="center" cx="160" cy="130" r="22" fill="url(#centerGrad)" />
+    </g>
+  </svg>
+  <h2>Ben de seni çok seviyorum</h2>
+  <p>Bu çiçek senin için 🌷</p>
+</section>
+
+<script>
+  // Taç yapraklarını oluştur: iki katman, her biri sırayla açılır
+  const petals = document.getElementById('petals');
+  const layers = [
+    { n: 8, len: 70, w: 30, offset: 0,    start: 1.5, fillOp: 0.95 },
+    { n: 8, len: 52, w: 24, offset: 22.5, start: 2.3, fillOp: 1 }
+  ];
+  layers.forEach(L => {
+    for (let i = 0; i < L.n; i++) {
+      const r = L.offset + i * (360 / L.n);
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const cx = 160, cy = 130;
+      p.setAttribute('d',
+        `M${cx} ${cy} C ${cx - L.w} ${cy - L.len * 0.35}, ${cx - L.w * 0.8} ${cy - L.len}, ${cx} ${cy - L.len}
+         C ${cx + L.w * 0.8} ${cy - L.len}, ${cx + L.w} ${cy - L.len * 0.35}, ${cx} ${cy} Z`);
+      p.setAttribute('fill', 'url(#petalGrad)');
+      p.setAttribute('fill-opacity', L.fillOp);
+      p.setAttribute('class', 'petal');
+      p.style.setProperty('--r', r + 'deg');
+      p.style.animationDelay = (L.start + i * 0.07) + 's';
+      petals.appendChild(p);
+    }
+  });
+
+  const yes = document.getElementById('yes');
+  const no = document.getElementById('no');
+  const hint = document.getElementById('hint');
+
+  // "Hayır" butonu kaçar
+  let dodges = 0;
+  function dodge(e) {
+    if (e) e.preventDefault();
+    dodges++;
+    const rect = no.getBoundingClientRect();
+    if (!no.classList.contains('runaway')) {
+      no.style.left = rect.left + 'px';
+      no.style.top = rect.top + 'px';
+      no.classList.add('runaway');
+      no.getBoundingClientRect();
+    }
+    const pad = 16;
+    const maxX = window.innerWidth - rect.width - pad;
+    const maxY = window.innerHeight - rect.height - pad;
+    const yr = yes.getBoundingClientRect();
+    let x, y, tries = 0;
+    do {
+      x = pad + Math.random() * (maxX - pad);
+      y = pad + Math.random() * (maxY - pad);
+      tries++;
+    } while (tries < 30 && x < yr.right + 20 && x + rect.width > yr.left - 20 && y < yr.bottom + 20 && y + rect.height > yr.top - 20);
+    no.style.left = x + 'px';
+    no.style.top = y + 'px';
+    // Evet büyüdükçe büyür
+    yes.style.transform = `scale(${Math.min(1 + dodges * 0.08, 1.6)})`;
+    if (dodges >= 2) hint.classList.add('show');
+  }
+  no.addEventListener('mouseenter', dodge);
+  no.addEventListener('touchstart', dodge, { passive: false });
+  no.addEventListener('click', dodge);
+
+  // "Evet" → çiçek açar
+  yes.addEventListener('click', () => {
+    no.style.display = 'none';
+    document.getElementById('questionScene').classList.add('hidden');
+    const fs = document.getElementById('flowerScene');
+    fs.classList.remove('hidden');
+    requestAnimationFrame(() => fs.classList.add('bloom'));
+    setTimeout(startFloating, 3200);
+  });
+
+  function startFloating() {
+    const items = ['💗', '🌸', '💕', '🌷', '❤️'];
+    let count = 0;
+    const timer = setInterval(() => {
+      const el = document.createElement('div');
+      el.className = 'float';
+      el.textContent = items[Math.floor(Math.random() * items.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.fontSize = (16 + Math.random() * 18) + 'px';
+      el.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      el.style.setProperty('--rot', (Math.random() * 120 - 60) + 'deg');
+      el.style.animationDuration = (6 + Math.random() * 4) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 11000);
+      if (++count > 60) clearInterval(timer);
+    }, 280);
+  }
+</script>
+</body>
+</html>
